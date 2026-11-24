@@ -4,14 +4,15 @@ using UnityEngine;
 
 public class CreationCamera : MonoBehaviour
 {
-    private GameObject cameraGO;
+    private Camera creationCamera;
+    [SerializeField] private GameObject platform;
     [SerializeField] private float minZoom, maxZoom, cameraSpeed = 25f;
     private float mouseX;
     private bool enableMove = false;
 
     private void Start()
     {
-        cameraGO = this.gameObject;
+        creationCamera = this.GetComponent<Camera>();
     }
 
     private void Update()
@@ -30,19 +31,27 @@ public class CreationCamera : MonoBehaviour
 
         if (enableMove)
         {
-            float rotation = (Input.mousePosition.x - mouseX) * cameraSpeed * Time.deltaTime;
-            cameraGO.transform.localEulerAngles += new Vector3(0, 0, rotation);
+            Vector2 mousePos = Input.mousePosition;
+            float rotation = (mousePos.x - mouseX) * cameraSpeed * Time.deltaTime;
+            if (mousePos.y > (Screen.height / 2))
+            {
+                rotation *= -1;
+            }
+
+            platform.transform.localEulerAngles += new Vector3(0, 0, rotation);
             mouseX = Input.mousePosition.x;
         }
 
         if (Input.mouseScrollDelta.y != 0)
         {
-            float zoom = cameraGO.transform.localPosition.z + Input.mouseScrollDelta.y;
+            //float zoom = creationCamera.transform.localPosition.z + Input.mouseScrollDelta.y;
+            float zoom = creationCamera.orthographicSize - Input.mouseScrollDelta.y;
 
             if (zoom < minZoom) { zoom = minZoom; }
             else if (zoom > maxZoom) { zoom = maxZoom; }
 
-            cameraGO.transform.localPosition = new Vector3(0, 0, zoom);
+            //creationCamera.transform.localPosition = new Vector3(0, 0, zoom);
+            creationCamera.orthographicSize = zoom;
         }
     }
 }
