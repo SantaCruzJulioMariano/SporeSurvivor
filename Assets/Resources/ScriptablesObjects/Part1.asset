@@ -15,6 +15,6 @@ MonoBehaviour:
   partName: Eye
   offsetPivot: 0
   partImg: {fileID: 21300000, guid: 57e5037e7fdd90542856f28ad3ea74d8, type: 3}
-  scaleImg: 2
-  scaleCol: 0.5
+  scaleImg: 1.5
+  scaleCol: 0.4
   price: 5

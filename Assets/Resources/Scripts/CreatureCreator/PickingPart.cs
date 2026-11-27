@@ -4,39 +4,21 @@ using UnityEngine;
 
 public class PickingPart : MonoBehaviour
 {
-    [SerializeField] PartsManager partsManager; 
+    [SerializeField] PartsManager partsManager;
 
-    private void Start() {
-        Debug.Log("loa funciono");
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.tag == "Part")
+        {
+            partsManager.PartTrigger(true);
+        }
     }
 
-    private void OnTriggerEnter2D(Collider2D other) {
-        int collisionCode = 0;
-        
-        if (other.name == "Platform")
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.tag == "Part")
         {
-            collisionCode = 1;
+            partsManager.PartTrigger(false);
         }
-        else if (other.name == "Body")
-        {
-            collisionCode = 2;
-        }
-
-        partsManager.PartTrigger(collisionCode);
-    }
-
-    private void OnTriggerExit2D(Collider2D other) {
-        int collisionCode = 0;
-        
-        if (other.name == "Platform")
-        {
-            collisionCode = -1;
-        }
-        else if (other.name == "Body")
-        {
-            collisionCode = -2;
-        }
-
-        partsManager.PartTrigger(collisionCode);
     }
 }
