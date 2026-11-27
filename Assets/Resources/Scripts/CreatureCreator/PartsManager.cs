@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class PartsPanel : MonoBehaviour
+public class PartsManager : MonoBehaviour
 {
     [SerializeField] private Button[] partButtons;
     [SerializeField] private GameObject pickingPart, body;
     [SerializeField] private Camera creationCamera;
     private Part currentPart;
-    private bool isPicking = false;
+    private bool isPicking = false, isOverlay, placeable = false;
 
     private void OnPartClicked(int partID)
     {
@@ -18,8 +18,61 @@ public class PartsPanel : MonoBehaviour
         pickingPart.transform.localScale = Vector3.one * currentPart.scaleImg;
         pickingPart.GetComponent<Collider2D>().offset = new Vector2(0, currentPart.offsetPivot);
         pickingPart.GetComponent<CircleCollider2D>().radius = currentPart.scaleCol;
+        isOverlay = (currentPart.offsetPivot == 0);
+        ShowPlaceable();
         isPicking = true;
+        pickingPart.SetActive(true);
         Debug.Log("-$" + currentPart.price);
+    }
+
+    private void ShowPlaceable()
+    {
+        if (placeable)
+        {
+            pickingPart.GetComponent<SpriteRenderer>().color = Color.white;
+        }
+        else
+        {
+            pickingPart.GetComponent<SpriteRenderer>().color = Color.red;
+        }
+    }
+
+    private void CheckPlaceable()
+    {
+        Debug.Log("sosplaceable?");
+        placeable = true;
+    }
+
+    private void PartProjection()
+    {
+        Debug.Log("meproyecto");
+        placeable = true;
+    }
+
+    public void PartTrigger(int colCode)
+    {
+        switch (colCode)
+        {
+            case 1:
+                if (!isOverlay) { PartProjection(); }
+                break;
+            case 2:
+                if (isOverlay) { CheckPlaceable(); } else { placeable = false; }
+                break;
+            case -1:
+                placeable = false; 
+                break;
+            case -2:
+                if (isOverlay) { placeable = false; } else { PartProjection(); }
+                break;
+            default:
+                Debug.Log("techocaste");
+                break;
+        }
+
+        ShowPlaceable();
+
+        Debug.Log("placeable: " + placeable);
     }
 
     private void Start()
@@ -40,11 +93,14 @@ public class PartsPanel : MonoBehaviour
             pickingPart.transform.position = (Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition)
             - new Vector2(0, currentPart.offsetPivot * currentPart.scaleImg);
 
+
+
             if (Input.GetButtonDown("Fire1"))
             {
                 Debug.Log("+$" + currentPart.price);
+                placeable = false;
+                pickingPart.SetActive(false);
                 isPicking = false;
-                pickingPart.GetComponent<SpriteRenderer>().sprite = null;
             }
         }
     }
