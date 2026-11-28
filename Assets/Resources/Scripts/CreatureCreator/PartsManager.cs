@@ -5,12 +5,13 @@ using UnityEngine.UI;
 
 public class PartsManager : MonoBehaviour
 {
+    private const float BODY_RAD = 2.5f, PLAT_RAD = 5f; // the distence from (0,0) to body/platform circumference, aka their radius
     [SerializeField] private Button[] partButtons;
     [SerializeField] private GameObject pickingPart;
     [SerializeField] private Camera creationCamera;
     private Part currentPart;
-    private bool isPicking = false, isOverlay, placeable = false, isOverlaping = false;
-    private const float BODY_RAD = 2.5f, PLAT_RAD = 4f; // the distence from (0,0) to body/platform circumference, aka their radius
+    private bool isPicking = false, placeable = false;
+    private int isOverlaping = 0;
 
     private void OnPartClicked(int partID)
     {
@@ -18,7 +19,6 @@ public class PartsManager : MonoBehaviour
         pickingPart.GetComponent<SpriteRenderer>().sprite = currentPart.partImg;
         pickingPart.transform.localScale = Vector3.one * currentPart.scaleImg;
         pickingPart.GetComponent<CircleCollider2D>().radius = currentPart.scaleCol;
-        isOverlay = (currentPart.offsetPivot == 0);
         ShowPlaceable();
         isPicking = true;
         pickingPart.SetActive(true);
@@ -34,7 +34,7 @@ public class PartsManager : MonoBehaviour
     {
         if (placeable)
         {
-            if (isOverlay)
+            if (currentPart.isOverlay)
             {
                 pickingPart.GetComponent<SpriteRenderer>().color = Color.white;
             }
@@ -54,9 +54,9 @@ public class PartsManager : MonoBehaviour
     {
         float cursorMag = pickingPart.transform.position.magnitude;
 
-        if (cursorMag > PLAT_RAD || isOverlaping) { return false; }
+        if (cursorMag > PLAT_RAD || isOverlaping > 0) { return false; }
 
-        if (isOverlay)
+        if (currentPart.isOverlay)
         {
             if (cursorMag > BODY_RAD - (currentPart.scaleCol * currentPart.scaleImg))
             {
@@ -80,9 +80,16 @@ public class PartsManager : MonoBehaviour
         }
     }
 
+    private void PlacePart()
+    {
+        Debug.Log(currentPart.partName + " placed");
+        pickingPart.SetActive(false);
+        isPicking = false;
+    }
+
     public void PartTrigger(bool enter)
     {
-        isOverlaping = enter;
+        isOverlaping += enter ? 1 : -1;
     }
 
     private void Start()
@@ -111,10 +118,16 @@ public class PartsManager : MonoBehaviour
 
             if (Input.GetButtonDown("Fire1"))
             {
-                Debug.Log("+$" + currentPart.price);
-                placeable = false;
-                pickingPart.SetActive(false);
-                isPicking = false;
+                if (placeable == false)
+                {
+                    Debug.Log("+$" + currentPart.price);
+                    pickingPart.SetActive(false);
+                    isPicking = false;
+                }
+                else
+                {
+                    PlacePart();
+                }
             }
         }
     }
