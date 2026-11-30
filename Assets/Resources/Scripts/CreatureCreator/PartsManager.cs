@@ -7,8 +7,9 @@ public class PartsManager : MonoBehaviour
 {
     private const float BODY_RAD = 2.5f, PLAT_RAD = 5f; // the distence from (0,0) to body/platform circumference, aka their radius
     [SerializeField] private Button[] partButtons;
-    [SerializeField] private GameObject pickingPart;
-    [SerializeField] private Camera creationCamera;
+    [SerializeField] private GameObject pickingPart, partPreFab, partSelected;
+    [SerializeField] private Transform creatureBody;
+    [SerializeField] private LayerMask clickable;
     private Part currentPart;
     private bool isPicking = false, placeable = false;
     private int isOverlaping = 0;
@@ -82,9 +83,43 @@ public class PartsManager : MonoBehaviour
 
     private void PlacePart()
     {
+        GameObject newPart = Instantiate(partPreFab, pickingPart.transform.position, new Quaternion(0, 0, 0, 0));
+        newPart.name = currentPart.partName;
+        newPart.GetComponent<SpriteRenderer>().sprite = currentPart.partImg;
+        newPart.transform.localScale = Vector3.one * currentPart.scaleImg;
+        newPart.GetComponent<CircleCollider2D>().radius = currentPart.scaleCol;
+        
+        if (!currentPart.isOverlay)
+        {
+            newPart.GetComponent<SpriteRenderer>().sortingOrder = 1;
+            newPart.transform.position += new Vector3(0f, currentPart.scaleImg/2);
+            newPart.GetComponent<CircleCollider2D>().offset = new Vector2(0f, currentPart.scaleCol - 0.5f);
+        }
+
+        newPart.transform.SetParent(creatureBody);
+
         Debug.Log(currentPart.partName + " placed");
         pickingPart.SetActive(false);
         isPicking = false;
+    }
+
+    private void SelectPart(GameObject part)
+    {
+        if (part.tag == "Part")
+        {
+            partSelected = part;
+
+            Debug.Log("Seleccionada la parte " + partSelected.name);
+
+            // Move rotation inteface to part.transform.posotion
+        }
+    }
+
+    private void DeselectPart()
+    {
+        partSelected = null;
+
+        Debug.Log("Part unselected");
     }
 
     public void PartTrigger(bool enter)
@@ -108,7 +143,6 @@ public class PartsManager : MonoBehaviour
         if (isPicking)
         {
             pickingPart.transform.position = (Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            //+ new Vector2(0, currentPart.offsetPivot * currentPart.scaleImg);
 
             if (placeable != CheckPlaceable())
             {
@@ -128,6 +162,21 @@ public class PartsManager : MonoBehaviour
                 {
                     PlacePart();
                 }
+            }
+        }
+        else if (Input.GetButtonDown("Fire1"))
+        {
+            Vector2 mousePos = (Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            RaycastHit2D hit;
+            hit = Physics2D.Raycast(mousePos, Vector2.zero, 0.0001f, clickable);
+
+            if (hit)
+            {
+                SelectPart(hit.collider.gameObject);
+            }
+            else
+            {
+                DeselectPart();
             }
         }
     }
