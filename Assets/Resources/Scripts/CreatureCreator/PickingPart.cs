@@ -10,7 +10,11 @@ public class PickingPart : MonoBehaviour
     {
         if (other.tag == "Part")
         {
-            partsManager.PartTrigger(true);
+            partsManager.PartTrigger(true, false);
+        }
+        else if (other.tag == "OverlayPart")
+        {
+            partsManager.PartTrigger(true, true);
         }
     }
 
@@ -18,7 +22,11 @@ public class PickingPart : MonoBehaviour
     {
         if (other.tag == "Part")
         {
-            partsManager.PartTrigger(false);
+            partsManager.PartTrigger(false, false);
+        }
+        else if (other.tag == "OverlayPart")
+        {
+            partsManager.PartTrigger(false, true);
         }
     }
 }

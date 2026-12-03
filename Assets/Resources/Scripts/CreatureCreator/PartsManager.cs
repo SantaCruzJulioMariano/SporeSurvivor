@@ -8,7 +8,7 @@ public class PartsManager : MonoBehaviour
     private const float BODY_RAD = 2.5f, PLAT_RAD = 5f; // the distence from (0,0) to body/platform circumference, aka their radius
     [SerializeField] private Button[] partButtons;
     [SerializeField] private GameObject pickingPart, partPreFab, partSelected;
-    [SerializeField] private Transform creatureBody;
+    [SerializeField] private Transform creatureBody, projectionPos;
     [SerializeField] private LayerMask clickable;
     private Part currentPart;
     private bool isPicking = false, placeable = false;
@@ -20,41 +20,50 @@ public class PartsManager : MonoBehaviour
         pickingPart.GetComponent<SpriteRenderer>().sprite = currentPart.partImg;
         pickingPart.transform.localScale = Vector3.one * currentPart.scaleImg;
         pickingPart.GetComponent<CircleCollider2D>().radius = currentPart.scaleCol;
+        pickingPart.transform.rotation = Quaternion.identity;
+
+        if (!currentPart.isOverlay)
+        {
+            pickingPart.GetComponent<CircleCollider2D>().offset = new Vector2(0f, currentPart.scaleCol - 0.5f);
+        }
+
         ShowPlaceable();
         isPicking = true;
         pickingPart.SetActive(true);
         Debug.Log("-$" + currentPart.price);
     }
 
-    private void PartProjection()
+    private void PartProjection(Vector2 cursorPos)
     {
-        //Debug.Log("meproyecto");
+        projectionPos.parent.transform.up = new Vector3(cursorPos.x, cursorPos.y, 0f);
+        pickingPart.transform.rotation = projectionPos.rotation;
+        pickingPart.transform.position = projectionPos.position;
     }
 
     private void ShowPlaceable()
     {
         if (placeable)
         {
-            if (currentPart.isOverlay)
+            pickingPart.GetComponent<SpriteRenderer>().color = Color.white;
+
+            if (!currentPart.isOverlay)
             {
-                pickingPart.GetComponent<SpriteRenderer>().color = Color.white;
-            }
-            else
-            {
-                pickingPart.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 0.1f);
-                PartProjection();
+                projectionPos.localPosition = new Vector3(0f, 2.3f + (currentPart.scaleImg / 2), 0f);
             }
         }
         else
         {
             pickingPart.GetComponent<SpriteRenderer>().color = Color.red;
+
+            if (!currentPart.isOverlay && isOverlaping <= 0)
+            {
+                pickingPart.transform.rotation = Quaternion.identity;
+            }
         }
     }
 
-    private bool CheckPlaceable()
+    private bool CheckPlaceable(float cursorMag)
     {
-        float cursorMag = pickingPart.transform.position.magnitude;
-
         if (cursorMag > PLAT_RAD || isOverlaping > 0) { return false; }
 
         if (currentPart.isOverlay)
@@ -83,20 +92,21 @@ public class PartsManager : MonoBehaviour
 
     private void PlacePart()
     {
-        GameObject newPart = Instantiate(partPreFab, pickingPart.transform.position, new Quaternion(0, 0, 0, 0));
+        GameObject newPart = Instantiate(partPreFab, pickingPart.transform.position, pickingPart.transform.rotation);
         newPart.name = currentPart.partName;
         newPart.GetComponent<SpriteRenderer>().sprite = currentPart.partImg;
         newPart.transform.localScale = Vector3.one * currentPart.scaleImg;
         newPart.GetComponent<CircleCollider2D>().radius = currentPart.scaleCol;
-        
+
         if (!currentPart.isOverlay)
         {
+            newPart.tag = "Part";
             newPart.GetComponent<SpriteRenderer>().sortingOrder = 1;
-            newPart.transform.position += new Vector3(0f, currentPart.scaleImg/2);
             newPart.GetComponent<CircleCollider2D>().offset = new Vector2(0f, currentPart.scaleCol - 0.5f);
         }
 
         newPart.transform.SetParent(creatureBody);
+        isOverlaping = 0;
 
         Debug.Log(currentPart.partName + " placed");
         pickingPart.SetActive(false);
@@ -111,7 +121,7 @@ public class PartsManager : MonoBehaviour
 
             Debug.Log("Seleccionada la parte " + partSelected.name);
 
-            // Move rotation inteface to part.transform.posotion
+            // move RotationUI to part.transform.posotion
         }
     }
 
@@ -122,9 +132,11 @@ public class PartsManager : MonoBehaviour
         Debug.Log("Part unselected");
     }
 
-    public void PartTrigger(bool enter)
+    public void PartTrigger(bool enter, bool overlayPart)
     {
+        if (overlayPart != currentPart.isOverlay) { return; }
         isOverlaping += enter ? 1 : -1;
+        Debug.Log("toco");
     }
 
     private void Start()
@@ -142,12 +154,18 @@ public class PartsManager : MonoBehaviour
     {
         if (isPicking)
         {
-            pickingPart.transform.position = (Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Vector2 cursorPos = (Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            pickingPart.transform.position = cursorPos;
 
-            if (placeable != CheckPlaceable())
+            if (placeable != CheckPlaceable(cursorPos.magnitude))
             {
                 placeable ^= true;
                 ShowPlaceable();
+            }
+
+            if (!currentPart.isOverlay && (placeable || isOverlaping > 0))
+            {
+                PartProjection(cursorPos);
             }
 
             if (Input.GetButtonDown("Fire1"))
@@ -157,6 +175,7 @@ public class PartsManager : MonoBehaviour
                     Debug.Log("+$" + currentPart.price);
                     pickingPart.SetActive(false);
                     isPicking = false;
+                    isOverlaping = 0;
                 }
                 else
                 {
