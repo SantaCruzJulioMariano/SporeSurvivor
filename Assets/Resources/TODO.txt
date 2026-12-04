@@ -1,5 +1,4 @@
 Crear un script "CreatureRecipe" donde se guarde la informacion para crear a la criatura en otra escena
-Definir la funcion "PartProjection" para mover el objeto partprojection al rededor de la criatura
 Crear un PreFab de una parte basica
 Crear un script para cargar los dato del ScriptableObject "Part" en el PreFab de la parte
 Sistema de precios y currencies
