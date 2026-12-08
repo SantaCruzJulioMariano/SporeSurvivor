@@ -93,7 +93,7 @@ public class PartsManager : MonoBehaviour
     private void PlacePart()
     {
         GameObject newPart = Instantiate(partPreFab, pickingPart.transform.position, pickingPart.transform.rotation);
-        newPart.name = currentPart.partName;
+        newPart.name = ""+currentPart.id;  //currentPart.partName;
         newPart.GetComponent<SpriteRenderer>().sprite = currentPart.partImg;
         newPart.transform.localScale = Vector3.one * currentPart.scaleImg;
         newPart.GetComponent<CircleCollider2D>().radius = currentPart.scaleCol;
@@ -137,6 +137,22 @@ public class PartsManager : MonoBehaviour
         if (overlayPart != currentPart.isOverlay) { return; }
         isOverlaping += enter ? 1 : -1;
         Debug.Log("toco");
+    }
+
+    public void TaskUploadCreature()
+    {
+        List<Vector3> childrenPos = new List<Vector3>();
+        List<int> childrenType = new List<int>();
+
+        for (int i = 0; i < creatureBody.childCount; i++)
+        {
+            Transform child = creatureBody.GetChild(i);
+            childrenPos.Add(new Vector3(child.localPosition.x, child.localPosition.y, child.localRotation.z));
+            childrenType.Add(int.Parse(child.name));
+        }
+
+        PersistentData.Instance.partsPos = childrenPos;
+        PersistentData.Instance.partsType = childrenType;
     }
 
     private void Start()

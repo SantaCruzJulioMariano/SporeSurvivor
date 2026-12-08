@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8157122e5562d1846a0a51fbae6dec21, type: 3}
   m_Name: Part1
   m_EditorClassIdentifier: 
+  id: 1
   partName: Eye
   isOverlay: 1
   partImg: {fileID: 21300000, guid: 57e5037e7fdd90542856f28ad3ea74d8, type: 3}
