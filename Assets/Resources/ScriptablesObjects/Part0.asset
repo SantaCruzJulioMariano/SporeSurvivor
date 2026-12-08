@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Part0
   m_EditorClassIdentifier: 
   partName: Pike
-  offsetPivot: 0.5
+  isOverlay: 0
   partImg: {fileID: 21300000, guid: 2386b6210bf99b542932dd9f3b36206b, type: 3}
-  scaleImg: 3
-  scaleCol: 0.2
+  scaleImg: 2
+  scaleCol: 0.3
   price: 15
