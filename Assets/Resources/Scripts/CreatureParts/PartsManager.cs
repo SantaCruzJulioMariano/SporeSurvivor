@@ -16,21 +16,25 @@ public class PartsManager : MonoBehaviour
 
     private void OnPartClicked(int partID)
     {
-        currentPart = Resources.Load("ScriptablesObjects/Part" + partID) as Part;
-        pickingPart.GetComponent<SpriteRenderer>().sprite = currentPart.partImg;
-        pickingPart.transform.localScale = Vector3.one * currentPart.scaleImg;
-        pickingPart.GetComponent<CircleCollider2D>().radius = currentPart.scaleCol;
+        currentPart = Resources.Load("ScriptableObjects/Parts/Part_" + partID) as Part;
+        pickingPart.GetComponent<SpriteRenderer>().sprite = currentPart.Img;
+        pickingPart.transform.localScale = Vector3.one * currentPart.ScaleImg;
+        pickingPart.GetComponent<CircleCollider2D>().radius = currentPart.ScaleCol;
         pickingPart.transform.rotation = Quaternion.identity;
 
-        if (!currentPart.isOverlay)
+        if (!currentPart.OverlayPart)
         {
-            pickingPart.GetComponent<CircleCollider2D>().offset = new Vector2(0f, currentPart.scaleCol - 0.5f);
+            pickingPart.GetComponent<CircleCollider2D>().offset = new Vector2(0f, currentPart.ScaleCol - 0.5f);
+        }
+        else
+        {
+            pickingPart.GetComponent<CircleCollider2D>().offset = new Vector2(0f, 0f);
         }
 
         ShowPlaceable();
         isPicking = true;
         pickingPart.SetActive(true);
-        Debug.Log("-$" + currentPart.price);
+        Debug.Log("-$" + currentPart.Price);
     }
 
     private void PartProjection(Vector2 cursorPos)
@@ -46,16 +50,16 @@ public class PartsManager : MonoBehaviour
         {
             pickingPart.GetComponent<SpriteRenderer>().color = Color.white;
 
-            if (!currentPart.isOverlay)
+            if (!currentPart.OverlayPart)
             {
-                projectionPos.localPosition = new Vector3(0f, 2.3f + (currentPart.scaleImg / 2), 0f);
+                projectionPos.localPosition = new Vector3(0f, 2.3f + (currentPart.ScaleImg / 2), 0f);
             }
         }
         else
         {
             pickingPart.GetComponent<SpriteRenderer>().color = Color.red;
 
-            if (!currentPart.isOverlay && isOverlaping <= 0)
+            if (!currentPart.OverlayPart && isOverlaping <= 0)
             {
                 pickingPart.transform.rotation = Quaternion.identity;
             }
@@ -66,9 +70,9 @@ public class PartsManager : MonoBehaviour
     {
         if (cursorMag > PLAT_RAD || isOverlaping > 0) { return false; }
 
-        if (currentPart.isOverlay)
+        if (currentPart.OverlayPart)
         {
-            if (cursorMag > BODY_RAD - (currentPart.scaleCol * currentPart.scaleImg))
+            if (cursorMag > BODY_RAD - (currentPart.ScaleCol * currentPart.ScaleImg))
             {
                 return false;
             }
@@ -93,22 +97,22 @@ public class PartsManager : MonoBehaviour
     private void PlacePart()
     {
         GameObject newPart = Instantiate(partPreFab, pickingPart.transform.position, pickingPart.transform.rotation);
-        newPart.name = ""+currentPart.id;  //currentPart.partName;
-        newPart.GetComponent<SpriteRenderer>().sprite = currentPart.partImg;
-        newPart.transform.localScale = Vector3.one * currentPart.scaleImg;
-        newPart.GetComponent<CircleCollider2D>().radius = currentPart.scaleCol;
+        newPart.name = ""+currentPart.ID;  //currentPart.Name;
+        newPart.GetComponent<SpriteRenderer>().sprite = currentPart.Img;
+        newPart.transform.localScale = Vector3.one * currentPart.ScaleImg;
+        newPart.GetComponent<CircleCollider2D>().radius = currentPart.ScaleCol;
 
-        if (!currentPart.isOverlay)
+        if (!currentPart.OverlayPart)
         {
             newPart.tag = "Part";
             newPart.GetComponent<SpriteRenderer>().sortingOrder = 1;
-            newPart.GetComponent<CircleCollider2D>().offset = new Vector2(0f, currentPart.scaleCol - 0.5f);
+            newPart.GetComponent<CircleCollider2D>().offset = new Vector2(0f, currentPart.ScaleCol - 0.5f);
         }
 
         newPart.transform.SetParent(creatureBody);
         isOverlaping = 0;
 
-        Debug.Log(currentPart.partName + " placed");
+        Debug.Log(currentPart.Name + " placed");
         pickingPart.SetActive(false);
         isPicking = false;
     }
@@ -134,7 +138,7 @@ public class PartsManager : MonoBehaviour
 
     public void PartTrigger(bool enter, bool overlayPart)
     {
-        if (overlayPart != currentPart.isOverlay) { return; }
+        if (overlayPart != currentPart.OverlayPart) { return; }
         isOverlaping += enter ? 1 : -1;
         Debug.Log("toco");
     }
@@ -147,7 +151,7 @@ public class PartsManager : MonoBehaviour
         for (int i = 0; i < creatureBody.childCount; i++)
         {
             Transform child = creatureBody.GetChild(i);
-            childrenPos.Add(new Vector3(child.localPosition.x, child.localPosition.y, child.localRotation.z));
+            childrenPos.Add(new Vector3(child.localPosition.x, child.localPosition.y, child.eulerAngles.z));
             childrenType.Add(int.Parse(child.name));
         }
 
@@ -179,7 +183,7 @@ public class PartsManager : MonoBehaviour
                 ShowPlaceable();
             }
 
-            if (!currentPart.isOverlay && (placeable || isOverlaping > 0))
+            if (!currentPart.OverlayPart && (placeable || isOverlaping > 0))
             {
                 PartProjection(cursorPos);
             }
@@ -188,7 +192,7 @@ public class PartsManager : MonoBehaviour
             {
                 if (placeable == false)
                 {
-                    Debug.Log("+$" + currentPart.price);
+                    Debug.Log("+$" + currentPart.Price);
                     pickingPart.SetActive(false);
                     isPicking = false;
                     isOverlaping = 0;

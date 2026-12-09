@@ -10,12 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8157122e5562d1846a0a51fbae6dec21, type: 3}
-  m_Name: Part1
+  m_Name: Part_0
   m_EditorClassIdentifier: 
-  id: 1
-  partName: Eye
-  isOverlay: 1
-  partImg: {fileID: 21300000, guid: 57e5037e7fdd90542856f28ad3ea74d8, type: 3}
-  scaleImg: 1.5
-  scaleCol: 0.5
-  price: 5
+  ID: 0
+  Name: Pike
+  OverlayPart: 0
+  Img: {fileID: 21300000, guid: 2386b6210bf99b542932dd9f3b36206b, type: 3}
+  ScaleImg: 2
+  ScaleCol: 0.3
+  Price: 15
+  Traits:
+  - {fileID: 11400000, guid: dbe4ec86142fd8e4fb20b0411271b846, type: 2}
+  Actions: []
