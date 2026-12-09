@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2709428592769950462}
   - component: {fileID: 2709428592769950461}
   - component: {fileID: 2709428592769950460}
+  - component: {fileID: -24777810507498137}
   m_Layer: 6
   m_Name: BasicPart
   m_TagString: OverlayPart
@@ -101,3 +102,16 @@ CircleCollider2D:
   m_Offset: {x: 0, y: 0}
   serializedVersion: 2
   m_Radius: 0.5
+--- !u!114 &-24777810507498137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2709428592769950459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6bcd9c44464a7c479e9273187c5ed52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  PartData: {fileID: 0}
